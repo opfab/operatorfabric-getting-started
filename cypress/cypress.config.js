@@ -1,4 +1,4 @@
-/* Copyright (c) 2023-2024, RTE (http://www.rte-france.com)
+/* Copyright (c) 2023-2026, RTE (http://www.rte-france.com)
  * See AUTHORS.txt
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -8,14 +8,20 @@
  */
 
 const { defineConfig } = require("cypress");
+const { execSync } = require("child_process");
 
 module.exports = defineConfig({
   e2e: {
     viewportWidth: 1848,
     viewportHeight: 949,
     setupNodeEvents(on, config) {
-      on('task', {},
-        on('before:browser:launch', (browser = {}, launchOptions) => {
+      on('task', {
+        shell(command) {
+          execSync(command, { stdio: 'pipe', shell: '/bin/bash', timeout: 120000 });
+          return null;
+        }
+      });
+      on('before:browser:launch', (browser = {}, launchOptions) => {
           
           // the browser width and height we want to get
           // our screenshots and videos will be of that resolution
@@ -44,7 +50,7 @@ module.exports = defineConfig({
         
           // IMPORTANT: return the updated browser launch options
           return launchOptions
-        }))
+        })
     },
   },
 });
